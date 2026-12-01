@@ -24,21 +24,30 @@ def main():
     print("Sensitivity scores:", scores)
 
     methods = ["black", "mean", "noise"]
-    fig, axes = plt.subplots(1, 4, figsize=(12, 3))
+    indices = [0, 1, 2, 3, 4]
 
-    axes[0].imshow(image.squeeze(), cmap="gray")
-    axes[0].set_title("Original Image")
+    fig, axes = plt.subplots(len(indices), 4, figsize=(10, 12))
 
-    for i, method in enumerate(methods):
-        scores = sensitivity_score(model, image, method)
-        axes[i + 1].imshow(scores.reshape(7, 7), cmap="hot", vmin=0, vmax=1)
-        axes[i + 1].set_title(method.capitalize())
+    for row, index in enumerate(indices):
+        image, label = dataset[index]
+        image = image.unsqueeze(0)
+        prediction = model(image).argmax(dim=1).item()
 
-    for ax in axes:
+        axes[row, 0].imshow(image.squeeze(), cmap="gray")
+        axes[row, 0].set_title(f"Actual: {label}, Pred: {prediction}")
+
+        for i, method in enumerate(methods):
+            scores = sensitivity_score(model, image, method)
+            axes[row, i + 1].imshow(scores.reshape(7, 7), cmap="hot", vmin=0, vmax=1)
+            axes[row, i + 1].set_title(method.capitalize())
+
+    for ax in axes.flat:
         ax.axis("off")
 
     plt.tight_layout()
+    plt.savefig("sensitivity_comparison.png", dpi=300)
     plt.show()
+
 
 
 if __name__ == "__main__":

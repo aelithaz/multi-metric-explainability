@@ -2,7 +2,7 @@
 import torch
 
 
-def sensitivity_score(model, image, method="mean", samples=10):
+def sensitivity_score(model, image, method="mean", samples=10, epsilon=0.5):
     model.eval()
     scores = []
 
@@ -23,7 +23,7 @@ def sensitivity_score(model, image, method="mean", samples=10):
                         modified[:, :, row:row + 4, col:col + 4] = 0
                     elif method == "noise":
                         region = modified[:, :, row:row + 4, col:col + 4]
-                        region += torch.randn_like(region) * 0.5
+                        region += torch.randn_like(region) * epsilon
                         region.clamp_(-0.1307 / 0.3081, (1 - 0.1307) / 0.3081)
                     else:
                         raise ValueError("Unknown perturbation method")
